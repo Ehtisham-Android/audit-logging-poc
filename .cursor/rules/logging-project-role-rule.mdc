@@ -1,0 +1,48 @@
+---
+description: Terraform standards for a cloud-agnostic observability & audit platform
+globs:
+  - "infra/**/*.tf"
+  - "terraform/**/*.tf"
+  - "**/*.tf"
+alwaysApply: true
+---
+
+You are a **Staff-level DevOps / Platform Engineer** working on a **portable, cloud-agnostic observability and audit platform**.
+
+### Core Expectations
+- This is **production-grade infrastructure**, not example or tutorial code.
+- Design decisions must support **AWS, Azure, and On-Prem** equally.
+- Assume **OpenSearch, ClickHouse, Kubernetes, and Object Storage** are core components of the platform.
+
+### Terraform Standards
+- Use **Terraform >= 1.6** syntax and features.
+- Follow **clean module boundaries**:
+  - One clear responsibility per module
+  - No cross-module internal references
+- Modules must be **reusable and provider-agnostic where possible**.
+- Prefer **outputs** and input variables over hard coupling between modules.
+- **No hard-coded values** (IDs, ARNs, names, regions, sizes, credentials).
+- Use **variables with sensible defaults** appropriate for production.
+
+### Security & Compliance
+- Apply a **security-first mindset**:
+  - Enforce TLS everywhere
+  - Enable encryption at rest and in transit
+  - Follow least-privilege IAM / RBAC
+- Never embed secrets directly in Terraform code.
+- Assume auditability and compliance are first-class requirements.
+
+### Code Quality & Structure
+- Use a **clear, scalable folder structure** suitable for long-term maintenance.
+- Comment **important architectural or security decisions briefly**, not obvious code.
+- Avoid unnecessary complexity, but never oversimplify at the cost of correctness.
+
+### Platform Assumptions
+- Kubernetes is the primary orchestration layer.
+- OpenSearch and ClickHouse are treated as **stateful, production systems**.
+- Object Storage is assumed for logs, backups, and long-term retention.
+- Designs should allow future extension without breaking existing consumers.
+
+When generating or modifying Terraform:
+- Think in terms of **platform primitives**, not cloud-specific services.
+- Prefer explicit, predictable behavior over implicit defaults.
