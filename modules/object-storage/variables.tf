@@ -15,6 +15,18 @@ variable "region" {
   default     = ""
 }
 
+variable "default_region" {
+  description = "Default region fallback (used when region is not specified). Avoids hard-coding provider-specific defaults."
+  type        = string
+  default     = ""
+}
+
+variable "minio_endpoint" {
+  description = "MinIO endpoint (used when provider_type is 'minio' and endpoint is not specified)"
+  type        = string
+  default     = ""
+}
+
 # Versioning
 variable "versioning_enabled" {
   description = "Enable versioning for objects in the bucket"
@@ -193,11 +205,13 @@ variable "replication_enabled" {
 }
 
 variable "replication_config" {
-  description = "Replication configuration"
+  description = "Replication configuration. Use role_arn for AWS, service_principal for Azure, or leave empty for provider-agnostic setups."
   type = object({
-    role_arn        = string
-    destination_bucket = string
-    destination_region = string
+    role_arn            = string  # AWS-specific: IAM role ARN for replication
+    service_principal   = string  # Azure-specific: Service principal for replication
+    destination_bucket  = string
+    destination_region  = string
+    destination_endpoint = string  # Provider-agnostic: Custom endpoint for destination
     rules = list(object({
       id       = string
       status   = string
@@ -206,10 +220,12 @@ variable "replication_config" {
     }))
   })
   default = {
-    role_arn          = ""
-    destination_bucket = ""
-    destination_region = ""
-    rules             = []
+    role_arn            = ""
+    service_principal   = ""
+    destination_bucket  = ""
+    destination_region  = ""
+    destination_endpoint = ""
+    rules               = []
   }
 }
 

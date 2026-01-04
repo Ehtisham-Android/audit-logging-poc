@@ -11,10 +11,13 @@ locals {
   )
 
   # Determine endpoint based on provider
+  # Default region fallback is configurable via variable to avoid provider lock-in
+  default_region = var.default_region != "" ? var.default_region : "us-east-1"
+  
   bucket_endpoint = var.endpoint != "" ? var.endpoint : (
-    var.provider_type == "aws-s3" ? "s3.${var.region != "" ? var.region : "us-east-1"}.amazonaws.com" : (
+    var.provider_type == "aws-s3" ? "s3.${var.region != "" ? var.region : local.default_region}.amazonaws.com" : (
       var.provider_type == "azure-blob" ? "${local.final_bucket_name}.blob.core.windows.net" : (
-        var.provider_type == "minio" ? "minio.default.svc.cluster.local:9000" : "s3-compatible-endpoint"
+        var.provider_type == "minio" ? var.minio_endpoint != "" ? var.minio_endpoint : "minio.default.svc.cluster.local:9000" : "s3-compatible-endpoint"
       )
     )
   )
@@ -42,6 +45,26 @@ locals {
       Purpose     = "binary-artifacts"
     }
   )
+
+  # Deployment summary data (for outputs)
+  deployment_summary_data = {
+    name                    = local.final_bucket_name
+    endpoint                = local.bucket_endpoint
+    provider_type           = var.provider_type
+    region                  = var.region
+    versioning_enabled      = var.versioning_enabled
+    encryption_enabled      = var.encryption_at_rest_enabled
+    encryption_key_id       = var.encryption_key_id != "" ? var.encryption_key_id : null
+    access_policy_reference  = local.access_policy_reference
+    access_policy_type       = var.access_policy_type
+    lifecycle_rules_count   = length(var.lifecycle_rules)
+    retention_policy_enabled = var.retention_policy.enabled
+    object_lock_enabled     = var.object_lock_enabled
+    replication_enabled    = var.replication_enabled
+    public_access_block     = var.public_access_block
+    cors_enabled            = length(var.cors_rules) > 0
+    logging_enabled          = var.logging_enabled
+  }
 }
 
 # Random ID for bucket name suffix (if needed)

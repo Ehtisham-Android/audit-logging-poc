@@ -19,7 +19,7 @@ output "bucket_url" {
   description = "Full URL for the bucket (S3-compatible format)"
   value       = var.provider_type == "azure-blob" ? "https://${local.bucket_endpoint}" : (
     var.endpoint != "" ? "${var.endpoint}/${local.final_bucket_name}" : (
-      var.provider_type == "aws-s3" ? "https://${local.final_bucket_name}.s3.${var.region != "" ? var.region : "us-east-1"}.amazonaws.com" : (
+      var.provider_type == "aws-s3" ? "https://${local.final_bucket_name}.s3.${var.region != "" ? var.region : local.default_region}.amazonaws.com" : (
         var.provider_type == "minio" ? "http://${local.bucket_endpoint}/${local.final_bucket_name}" : "https://${local.bucket_endpoint}/${local.final_bucket_name}"
       )
     )
@@ -152,7 +152,7 @@ output "connection_info" {
     bucket_endpoint        = local.bucket_endpoint
     bucket_url             = var.provider_type == "azure-blob" ? "https://${local.bucket_endpoint}" : (
       var.endpoint != "" ? "${var.endpoint}/${local.final_bucket_name}" : (
-        var.provider_type == "aws-s3" ? "https://${local.final_bucket_name}.s3.${var.region != "" ? var.region : "us-east-1"}.amazonaws.com" : (
+        var.provider_type == "aws-s3" ? "https://${local.final_bucket_name}.s3.${var.region != "" ? var.region : local.default_region}.amazonaws.com" : (
           var.provider_type == "minio" ? "http://${local.bucket_endpoint}/${local.final_bucket_name}" : "https://${local.bucket_endpoint}/${local.final_bucket_name}"
         )
       )
@@ -167,9 +167,21 @@ output "connection_info" {
   }
 }
 
-# Complete Bucket Summary
+# Deployment Summary (standardized output name)
+output "deployment_summary" {
+  description = "Complete bucket deployment summary"
+  value       = local.deployment_summary_data
+}
+
+# Complete Bucket Summary (deprecated: use deployment_summary for consistency)
 output "bucket_summary" {
-  description = "Complete bucket configuration summary"
+  description = "Complete bucket configuration summary (deprecated: use deployment_summary)"
+  value       = local.deployment_summary_data
+}
+
+# Deployment Summary (standardized output name)
+output "deployment_summary" {
+  description = "Complete bucket deployment summary"
   value = {
     name                    = local.final_bucket_name
     endpoint                = local.bucket_endpoint

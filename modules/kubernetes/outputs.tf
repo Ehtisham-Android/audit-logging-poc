@@ -182,3 +182,28 @@ output "connection_info" {
   sensitive = false
 }
 
+# Deployment Summary (standardized output name)
+output "deployment_summary" {
+  description = "Complete cluster deployment summary"
+  value = {
+    id                      = local.cluster_id
+    name                    = var.cluster_name
+    version                 = var.cluster_version
+    type                    = var.cluster_type
+    endpoint                = local.cluster_endpoint_url
+    private_cluster         = var.private_cluster_enabled
+    vpc_id                  = var.vpc_id
+    subnet_ids              = var.subnet_ids
+    service_cidr            = var.service_cidr
+    pod_cidr                = var.pod_cidr
+    network_plugin          = var.network_plugin
+    network_policy          = var.network_policy
+    rbac_enabled            = var.rbac_enabled
+    encryption_at_rest      = var.encryption_at_rest
+    encryption_in_transit   = var.encryption_in_transit
+    autoscaler_enabled      = var.cluster_autoscaler_enabled
+    node_group_count        = length(var.node_groups)
+    node_group_ids          = local.node_group_ids
+  }
+}
+

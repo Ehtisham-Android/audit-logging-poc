@@ -60,6 +60,12 @@ variable "public_cluster_endpoint" {
   default     = true
 }
 
+variable "public_cluster_endpoint_url" {
+  description = "Explicit public endpoint URL for the cluster API server"
+  type        = string
+  default     = ""
+}
+
 # Node groups / pools configuration
 variable "node_groups" {
   description = "Map of node group configurations"
@@ -110,15 +116,23 @@ variable "autoscaler_config" {
 
 # Kubernetes networking configuration
 variable "service_cidr" {
-  description = "CIDR block for Kubernetes services"
+  description = "CIDR block for Kubernetes services (must not overlap with pod_cidr or VPC CIDR)"
   type        = string
   default     = "10.96.0.0/12"
+  validation {
+    condition     = can(cidrhost(var.service_cidr, 0))
+    error_message = "service_cidr must be a valid CIDR block (e.g., 10.96.0.0/12)"
+  }
 }
 
 variable "pod_cidr" {
-  description = "CIDR block for Kubernetes pods"
+  description = "CIDR block for Kubernetes pods (must not overlap with service_cidr or VPC CIDR)"
   type        = string
   default     = "10.244.0.0/16"
+  validation {
+    condition     = can(cidrhost(var.pod_cidr, 0))
+    error_message = "pod_cidr must be a valid CIDR block (e.g., 10.244.0.0/16)"
+  }
 }
 
 variable "network_plugin" {
@@ -283,5 +297,21 @@ variable "node_os_sku" {
   description = "OS SKU for nodes (e.g., 'Ubuntu', 'Windows2019')"
   type        = string
   default     = "Ubuntu"
+}
+
+variable "default_max_pods_per_node" {
+  description = "Default maximum pods per node (used when max_pods is not specified in node group). Avoids hard-coding provider-specific defaults."
+  type        = number
+  default     = 110
+  validation {
+    condition     = var.default_max_pods_per_node > 0 && var.default_max_pods_per_node <= 256
+    error_message = "default_max_pods_per_node must be between 1 and 256"
+  }
+}
+
+variable "default_cluster_endpoint_pattern" {
+  description = "Default cluster endpoint pattern (used when endpoint is not explicitly provided). Use {cluster_name} placeholder."
+  type        = string
+  default     = "https://api.{cluster_name}.local"
 }
 

@@ -30,12 +30,16 @@ locals {
       labels            = merge(var.cluster_labels, v.labels)
       taints            = v.taints
       auto_scaling_enabled = v.auto_scaling_enabled
-      max_pods            = v.max_pods > 0 ? v.max_pods : 110
+      max_pods            = v.max_pods > 0 ? v.max_pods : var.default_max_pods_per_node
     }
   }
 
   # Determine cluster endpoint
-  cluster_endpoint = var.private_cluster_enabled && var.private_cluster_endpoint != "" ? var.private_cluster_endpoint : "https://api.${var.cluster_name}.local"
+  # Use configurable pattern to avoid hard-coding endpoint format
+  default_endpoint = replace(var.default_cluster_endpoint_pattern, "{cluster_name}", var.cluster_name)
+  cluster_endpoint = var.private_cluster_enabled && var.private_cluster_endpoint != "" ? var.private_cluster_endpoint : (
+    var.public_cluster_endpoint && var.public_cluster_endpoint_url != "" ? var.public_cluster_endpoint_url : local.default_endpoint
+  )
 }
 
 # Kubernetes Cluster Resource

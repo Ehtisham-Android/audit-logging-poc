@@ -4,8 +4,12 @@ variable "name_prefix" {
 }
 
 variable "vpc_cidr" {
-  description = "CIDR block for the VPC/VNet"
+  description = "CIDR block for the VPC/VNet (e.g., 10.0.0.0/16)"
   type        = string
+  validation {
+    condition     = can(cidrhost(var.vpc_cidr, 0))
+    error_message = "vpc_cidr must be a valid CIDR block (e.g., 10.0.0.0/16)"
+  }
 }
 
 variable "availability_zones" {
@@ -15,15 +19,27 @@ variable "availability_zones" {
 }
 
 variable "public_subnet_cidrs" {
-  description = "CIDR blocks for public subnets (one per availability zone)"
+  description = "CIDR blocks for public subnets (one per availability zone). Must be valid CIDR blocks within vpc_cidr."
   type        = list(string)
   default     = []
+  validation {
+    condition = alltrue([
+      for cidr in var.public_subnet_cidrs : can(cidrhost(cidr, 0))
+    ])
+    error_message = "All public_subnet_cidrs must be valid CIDR blocks"
+  }
 }
 
 variable "private_subnet_cidrs" {
-  description = "CIDR blocks for private subnets (one per availability zone)"
+  description = "CIDR blocks for private subnets (one per availability zone). Must be valid CIDR blocks within vpc_cidr."
   type        = list(string)
   default     = []
+  validation {
+    condition = alltrue([
+      for cidr in var.private_subnet_cidrs : can(cidrhost(cidr, 0))
+    ])
+    error_message = "All private_subnet_cidrs must be valid CIDR blocks"
+  }
 }
 
 variable "enable_nat_gateway" {
